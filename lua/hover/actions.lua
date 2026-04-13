@@ -200,8 +200,11 @@ local function run_provider(provider, providers, bufnr, popts)
   local result = async.await(2, provider.execute, {
     bufnr = bufnr,
     pos = popts.pos or api.nvim_win_get_cursor(0),
-  }) or { lines = { 'No result' } }
+  }) or nil
 
+  if not result then
+    return false
+  end
   async.scheduler()
   show_hover(provider.id, providers, config, result, opts)
   return true
